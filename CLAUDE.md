@@ -52,7 +52,7 @@ The dev machine has Smart App Control on, which blocks some locally built unsign
 
 - No HTML sinks in `frontend/src`: CI greps for and rejects `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval(`, `new Function`. Build DOM with the `h()`/`append` helpers in `dom.ts`. The production CSP forbids string evaluation, which is why e2e uses its own `waitFor` and not Playwright's `waitForFunction`.
 - Bound methods accept only IDs and plain values. File paths (player executable, local playlist) are chosen through native dialogs opened from Go, never passed in from JS.
-- Stream URLs and options never reach the UI. The `Channel` DTO omits them, playlist sources are redacted, and copy-URL writes to the clipboard from Go.
+- Stream URLs and options never reach the UI. The `Channel` DTO omits them, playlist sources are redacted, and copy-URL writes to the clipboard from Go. The one exception is `GetPlaylistURLs`, which returns the playlist and guide URLs for the edit dialog (the user asked for them to be editable); call it only from there.
 - Any new player argument or option must go through the allowlists in `internal/player`.
 - Never log URLs, stream options, the User-Agent, file paths or channel/playlist names; log IDs (`playlist_id`, `channel_id`). The handler redacts every value with `internal/redact` as a backstop, and `internal/logging/leak_test.go` must keep passing.
 

@@ -42,6 +42,10 @@ export function DeletePlaylist(arg1) {
   return window['go']['main']['App']['DeletePlaylist'](arg1);
 }
 
+export function GetPlaylistURLs(arg1) {
+  return window['go']['main']['App']['GetPlaylistURLs'](arg1);
+}
+
 export function GetSettings() {
   return window['go']['main']['App']['GetSettings']();
 }

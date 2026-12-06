@@ -25,6 +25,7 @@ import {
   SetFavorite,
   SetLogLevel,
   SetPlaylistDisabled,
+  GetPlaylistURLs,
   SetPlaylistGuide,
   SetPlaylistTitleTimeOffset,
   SetAudioLanguages,
@@ -784,15 +785,18 @@ const editPlaylist = guard(async (p: main.Playlist) => {
   const isURL = p.sourceType === 'url';
   const source = playlistURLInput();
   const guide = guideInput();
+  const urls = await GetPlaylistURLs(p.id);
+  source.value = urls.source;
+  guide.value = urls.guide;
   let useDefault = false;
   const guideStatus = h('p', { class: 'hint' });
   const reset = h('button', { type: 'button', class: 'small' }, 'Use the playlist’s guide');
   const renderGuide = () => {
-    // Only the redacted URL is known here: it may contain credentials.
+    // The playlist's own guide is shown redacted: it may contain credentials.
     guideStatus.textContent = useDefault
       ? 'The guide named in the playlist (if any) will be used.'
       : p.guideCustom
-        ? `Current guide: ${p.guideSource}. Enter a new URL to replace it.`
+        ? 'Edit the URL above to replace the guide.'
         : p.guideSource
           ? `The playlist names a guide: ${p.guideSource}. Enter a URL to use another.`
           : 'No guide yet. Enter an XMLTV URL to show what is on.';
@@ -814,7 +818,7 @@ const editPlaylist = guard(async (p: main.Playlist) => {
       ...(isURL
         ? [
             h('label', null, 'Playlist URL', source),
-            h('p', { class: 'hint' }, `Current: ${p.source}. Enter a new URL to replace it; the playlist is downloaded again.`),
+            h('p', { class: 'hint' }, 'Changing the URL downloads the playlist again.'),
           ]
         : []),
       h('label', null, 'Program guide (EPG) URL', guide),
@@ -846,7 +850,7 @@ const editPlaylist = guard(async (p: main.Playlist) => {
           retitle = true;
         }
         const url = guide.value.trim();
-        if (url || useDefault) {
+        if (url !== urls.guide || useDefault) {
           const updated = await SetPlaylistGuide(p.id, url);
           reload = updated.guideSource !== '';
         }
@@ -859,7 +863,7 @@ const editPlaylist = guard(async (p: main.Playlist) => {
   );
   if (!choice) return;
   const url = source.value.trim();
-  if (url) {
+  if (url && url !== urls.source) {
     const label = name.value.trim() || p.name;
     const result = await runImport(() => SetPlaylistURL(p.id, url));
     if (result) {

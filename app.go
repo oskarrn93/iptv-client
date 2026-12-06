@@ -360,6 +360,34 @@ func (a *App) runImport(op string, playlistID int64, attrs []slog.Attr,
 	return ImportResult{Playlist: &dto, Imported: res.Imported, Skipped: res.Skipped, NotModified: res.NotModified}, nil
 }
 
+// PlaylistURLs are a playlist's real (unredacted) URLs, for the edit dialog.
+// Guide is only the one the user entered, not one named by the playlist.
+type PlaylistURLs struct {
+	Source string `json:"source"` // "" for a file playlist
+	Guide  string `json:"guide"`
+}
+
+// GetPlaylistURLs returns the real URLs of a playlist so they can be edited.
+// This is the one place credentials reach the UI; it must only be called when
+// the user opens the edit dialog.
+func (a *App) GetPlaylistURLs(id int64) (_ PlaylistURLs, err error) {
+	ctx, end := a.call("get_playlist_urls", slog.Int64("playlist_id", id))
+	defer end(&err)
+	svc, err := a.ready()
+	if err != nil {
+		return PlaylistURLs{}, err
+	}
+	p, err := svc.Playlists.Get(ctx, id)
+	if err != nil {
+		return PlaylistURLs{}, err
+	}
+	urls := PlaylistURLs{Guide: p.GuideURL}
+	if p.SourceType == playlist.SourceURL {
+		urls.Source = p.Source
+	}
+	return urls, nil
+}
+
 // SetPlaylistGuide sets a playlist's program guide (XMLTV) URL; "" means
 // the one named in the playlist. Call RefreshGuide to download it.
 func (a *App) SetPlaylistGuide(id int64, url string) (_ Playlist, err error) {
