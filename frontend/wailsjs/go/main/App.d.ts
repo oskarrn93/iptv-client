@@ -22,6 +22,8 @@ export function CopyStreamURL(arg1:number):Promise<void>;
 
 export function DeletePlaylist(arg1:number):Promise<void>;
 
+export function GetPlaylistURLs(arg1:number):Promise<main.PlaylistURLs>;
+
 export function GetSettings():Promise<main.Settings>;
 
 export function GetTheme():Promise<string>;

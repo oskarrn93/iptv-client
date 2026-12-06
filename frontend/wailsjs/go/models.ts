@@ -197,6 +197,20 @@ export namespace main {
 		}
 	}
 	
+	export class PlaylistURLs {
+	    source: string;
+	    guide: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PlaylistURLs(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.source = source["source"];
+	        this.guide = source["guide"];
+	    }
+	}
 	
 	export class Settings {
 	    playerPath: string;

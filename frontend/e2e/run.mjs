@@ -410,7 +410,7 @@ try {
 
   // Edit: change a URL playlist's URL, e.g. new credentials.
   await page.click('#playlists .list-item.selected button[title="Edit"]');
-  check('URL playlist shows its redacted URL', (await page.textContent('dialog[open]')).includes('Current: http://provider.example/…'));
+  check('URL playlist shows its real URL', (await page.inputValue('dialog[open] input[name=source]')).startsWith('http://provider.example/get.php?'));
   await page.fill('dialog[open] input[name=source]', 'not a url');
   await page.click('dialog[open] button:has-text("Save")');
   check('invalid playlist URL keeps the dialog open', (await page.$('dialog[open]')) !== null);

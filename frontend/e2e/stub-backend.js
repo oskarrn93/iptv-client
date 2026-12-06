@@ -173,10 +173,15 @@
       await delay();
       return guideFor(c);
     },
+    async GetPlaylistURLs(id) {
+      const p = playlist(id);
+      return { source: p.sourceType === 'url' ? (p.realSource ?? `${p.source.replace('/…', '')}/get.php?username=u&password=p`) : '', guide: p.realGuide ?? '' };
+    },
     async SetPlaylistGuide(id, url) {
       const p = playlist(id);
       url = url.trim();
       if (url && !isHTTP(url)) throw 'the program guide URL must be an http:// or https:// address';
+      p.realGuide = url;
       Object.assign(p, { guideSource: url ? redacted(url) : '', guideCustom: !!url, guideUpdatedAt: 0 });
       window.__calls.push(['SetPlaylistGuide', id, url]);
       return p;
@@ -242,6 +247,7 @@
         await delay(20);
         emit('import-progress', n);
       }
+      p.realSource = url;
       Object.assign(p, { source: redacted(url), lastRefreshedAt: now() });
       return { playlist: p, imported: p.channelCount, skipped: 0, notModified: false, tooSoonMinutes: 0 };
     },
