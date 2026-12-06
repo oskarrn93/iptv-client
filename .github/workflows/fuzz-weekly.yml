@@ -1,8 +1,10 @@
-name: Fuzz nightly
+name: Fuzz weekly
 
 on:
   schedule:
-    - cron: '0 3 * * *'
+    # Twice a week so the persisted corpus cache is re-saved well inside
+    # GitHub's 7-day eviction window.
+    - cron: '0 3 * * 0,3'
   workflow_dispatch:
 
 permissions:
