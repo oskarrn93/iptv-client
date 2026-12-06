@@ -1,0 +1,17 @@
+name: govulncheck
+
+# Not part of CI: new advisories land without any code change, so running it
+# on PRs fails unrelated work. A daily run reports them instead.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    uses: oskarrn93/github-actions/.github/workflows/govulncheck.yml@e47e3cc97693c6043109525db91f5d2646963f2f # v1
+    with:
+      packages: ./internal/... ./cmd/...
