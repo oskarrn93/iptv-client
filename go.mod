@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/golang-migrate/migrate/v4 v4.20.1
-	github.com/wailsapp/wails/v2 v2.17.2
+	github.com/wailsapp/wails/v2 v2.17.3
 	golang.org/x/mod v0.44.0
 	golang.org/x/sys v0.51.0
 	golang.org/x/text v0.45.0
